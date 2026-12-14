@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Termine – Oriental Haircuts</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="js/supabase.js"></script>
+<style>
+  :root{--bg:#faf5ec;--bg2:#efe4d2;--card:#fffaf2;--line:#e8dfd0;--gold:#9c7633;--gold2:#b8914b;--text:#2b231c;--muted:#7a6d5f;--esp:#2b221a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:700;line-height:1.1}
+  header{background:linear-gradient(160deg,#33281e,#1f1812);color:#f6efe4;padding:1.2rem 0}
+  .wrap{width:min(860px,92%);margin:auto}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+  .top h1{font-size:1.5rem}.top h1 span{color:#d9b974}
+  button,input,select{font:inherit}
+  .btn{border:0;border-radius:999px;padding:.75rem 1.3rem;cursor:pointer;font-weight:500;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  header .btn.ghost{color:#f6efe4;border-color:#5a4a3a}
+  .btn.small{padding:.45rem .9rem;font-size:.85rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.5rem;box-shadow:0 20px 50px -30px rgba(90,65,30,.35);margin-top:1.2rem}
+  input[type=email],input[type=password],input[type=date],input[type=number]{width:100%;font-size:16px;padding:.8rem 1rem;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+  .login{max-width:420px;margin:3rem auto}
+  .login h2{font-size:2rem;margin-bottom:1rem}
+  .login .f{display:grid;gap:.7rem}
+  .muted{color:var(--muted);font-size:.9rem}
+  .err{color:#8a2f1f;font-size:.9rem;margin-top:.6rem}
+  .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.2rem}
+  .tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.55rem 1.1rem;cursor:pointer}
+  .tab.on{background:var(--esp);color:#f6efe4;border-color:var(--esp)}
+  .dayctl{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+  .dayctl input{width:auto}
+  .daytitle{font-size:1.8rem;margin:.4rem 0 .2rem}
+  .list{display:grid;gap:.7rem;margin-top:1rem}
+  .bk{display:grid;grid-template-columns:70px 1fr auto;gap:1rem;align-items:center;padding:1rem 1.1rem;border-radius:16px;background:#fff;border:1px solid var(--line)}
+  .bk .t{font-family:"Cormorant Garamond",serif;font-size:1.6rem;font-weight:700;color:var(--gold)}
+  .bk .n{font-weight:600}
+  .bk .s{font-size:.88rem;color:var(--muted)}
+  .bk .note{font-size:.88rem;margin-top:.2rem;font-style:italic}
+  .bk a{color:var(--gold);text-decoration:none;font-weight:500}
+  .bk .act{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+  .bk.cancelled{opacity:.45}.bk.cancelled .n{text-decoration:line-through}
+  .bk.done{background:#f1f7ef}
+  .bk.blocked{background:var(--bg2)}
+  .pill{display:inline-block;font-size:.72rem;padding:.15rem .55rem;border-radius:999px;background:var(--bg2);margin-left:.4rem;vertical-align:middle}
+  .empty{text-align:center;padding:2rem;color:var(--muted)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border:0}
+  .row input[type=number]{width:90px}
+  .switch{width:52px;height:30px;border-radius:999px;background:#ccc;position:relative;border:0;cursor:pointer;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+  .switch.on{background:#3fae6a}.switch.on::after{left:25px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1rem}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.8rem;text-align:center}
+  .stat b{display:block;font-size:1.6rem;font-family:"Cormorant Garamond",serif;color:var(--gold)}
+  .stat span{font-size:.8rem;color:var(--muted)}
+  select{padding:.6rem .8rem;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+  @media(max-width:560px){.bk{grid-template-columns:56px 1fr}.bk .act{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><h1>Oriental <span>Haircuts</span> · Termine</h1><button class="btn ghost small" id="logout" style="display:none">Abmelden</button></div></header>
+
+<main class="wrap">
+  <!-- Login -->
+  <div class="card login" id="loginBox" style="display:none">
+    <h2 id="lTitle">Anmelden</h2>
+    <div class="f">
+      <input type="email" id="lEmail" placeholder="E-Mail" autocomplete="username">
+      <input type="password" id="lPass" placeholder="Passwort (mind. 8 Zeichen)" autocomplete="current-password">
+      <button class="btn" id="lBtn">Anmelden</button>
+      <button class="btn ghost" id="lSwitch">Neues Konto erstellen</button>
+    </div>
+    <p class="err" id="lErr"></p>
+  </div>
+
+  <!-- Kein Zugriff -->
+  <div class="card login" id="noAccess" style="display:none">
+    <h2>Noch nicht freigeschaltet</h2>
+    <p class="muted">Du bist angemeldet als <b id="naEmail"></b>, aber dieses Konto hat noch keinen Zugriff auf die Termine. Lass es vom Betreiber der Seite freischalten.</p>
+  </div>
+
+  <!-- App -->
+  <div id="app" style="display:none">
+    <div class="tabs">
+      <button class="tab on" data-tab="day">Tagesansicht</button>
+      <button class="tab" data-tab="next">Alle kommenden</button>
+      <button class="tab" data-tab="settings">Einstellungen</button>
+    </div>
+
+    <div class="card" id="tab-day">
+      <div class="dayctl">
+        <button class="btn ghost small" id="prev">‹</button>
+        <input type="date" id="date">
+        <button class="btn ghost small" id="next">›</button>
+        <button class="btn ghost small" id="todayBtn">Heute</button>
+      </div>
+      <h2 class="daytitle" id="dayTitle"></h2>
+      <div class="stats" id="dayStats"></div>
+      <div class="list" id="dayList"></div>
+      <div style="margin-top:1.2rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
+        <span class="muted">Zeit blockieren (Pause, Urlaub):</span>
+        <select id="blockTime"></select>
+        <button class="btn small" id="blockBtn">Blockieren</button>
+      </div>
+    </div>
+
+    <div class="card" id="tab-next" style="display:none">
+      <h2 class="daytitle">Alle kommenden Termine</h2>
+      <div class="list" id="nextList"></div>
+    </div>
+
+    <div class="card" id="tab-settings" style="display:none">
+      <h2 class="daytitle">Einstellungen</h2>
+      <div class="row"><div><b>Online-Buchung aktiv</b><div class="muted">Aus = Kunden sehen „Bitte anrufen“.</div></div><button class="switch" id="openSw"></button></div>
+      <div class="row"><div><b>Kunden pro Uhrzeit</b><div class="muted">So viele Termine sind gleichzeitig möglich (z. B. Anzahl Friseure).</div></div><input type="number" id="capIn" min="1" max="10"></div>
+      <p class="muted" id="setMsg" style="margin-top:.8rem"></p>
+    </div>
+  </div>
+</main>
+
+<script>
+  const sb = supabase.createClient('https://adontgkkczdwboimjnag.supabase.co', 'sb_publishable_SoFXSJqDzcSnuON48upNSw_ev_Pjk8i');
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+  const WDL = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // Aktuelle Uhrzeit in Osnabrück (Safari-sicher, ohne Datums-Parsing)
+  function berlinParts(t) {
+    const o = {};
+    new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'})
+      .formatToParts(t ? new Date(t) : new Date()).forEach(p => o[p.type] = +p.value);
+    return new Date(o.year, o.month - 1, o.day, o.hour, o.minute, o.second);
+  }
+  const berlin = d => berlinParts(d);
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  // Berliner Tagesgrenzen als UTC-Zeitpunkte
+  function dayRange(day) {
+    const [y, m, dd] = day.split('-').map(Number);
+    const guess = Date.UTC(y, m - 1, dd);
+    const w = berlinParts(guess);
+    const off = Date.UTC(w.getFullYear(), w.getMonth(), w.getDate(), w.getHours(), w.getMinutes()) - guess;
+    const start = guess - off;
+    return [new Date(start).toISOString(), new Date(start + 86400000).toISOString()];
+  }
+
+  // ---- Login ----
+  let signup = false;
+  $('lSwitch').onclick = () => {
+    signup = !signup;
+    $('lTitle').textContent = signup ? 'Konto erstellen' : 'Anmelden';
+    $('lBtn').textContent = signup ? 'Konto erstellen' : 'Anmelden';
+    $('lSwitch').textContent = signup ? 'Ich habe schon ein Konto' : 'Neues Konto erstellen';
+    $('lErr').textContent = '';
+  };
+  $('lBtn').onclick = async () => {
+    $('lErr').textContent = '';
+    const email = $('lEmail').value.trim(), password = $('lPass').value;
+    const { data, error } = signup
+      ? await sb.auth.signUp({ email, password })
+      : await sb.auth.signInWithPassword({ email, password });
+    if (error) { $('lErr').textContent = error.message === 'Invalid login credentials' ? 'E-Mail oder Passwort falsch.' : error.message; return; }
+    if (signup && !data.session) $('lErr').textContent = 'Konto erstellt. Bitte bestätige den Link in deiner E-Mail und melde dich dann an.';
+  };
+  $('logout').onclick = () => sb.auth.signOut();
+
+  sb.auth.onAuthStateChange((_e, session) => start(session));
+  async function start(session) {
+    ['loginBox','noAccess','app'].forEach(id => $(id).style.display = 'none');
+    $('logout').style.display = session ? '' : 'none';
+    if (!session) { $('loginBox').style.display = 'block'; return; }
+    const { data } = await sb.from('admins').select('user_id').eq('user_id', session.user.id);
+    if (!data || !data.length) { $('naEmail').textContent = session.user.email; $('noAccess').style.display = 'block'; return; }
+    $('app').style.display = 'block';
+    if (!$('date').value) $('date').value = iso(berlin(new Date()));
+    loadDay(); loadSettings();
+  }
+
+  // ---- Tabs ----
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    ['day','next','settings'].forEach(n => $('tab-' + n).style.display = n === t.dataset.tab ? 'block' : 'none');
+    if (t.dataset.tab === 'next') loadNext();
+    if (t.dataset.tab === 'day') loadDay();
+  });
+
+  // ---- Termin-Karte ----
+  function card(b, withDate) {
+    const d = berlin(b.starts_at);
+    const blocked = b.service === 'Blockiert';
+    const el = document.createElement('div');
+    el.className = 'bk ' + (blocked ? 'blocked ' : '') + b.status;
+    el.innerHTML = `
+      <div class="t">${hm(d)}</div>
+      <div>
+        <div class="n">${blocked ? 'Blockiert' : esc(b.name)}${b.status === 'done' ? '<span class="pill">erledigt</span>' : ''}${b.status === 'cancelled' ? '<span class="pill">abgesagt</span>' : ''}</div>
+        <div class="s">${withDate ? WDL[d.getDay()] + ', ' + d.getDate() + '.' + (d.getMonth()+1) + '. · ' : ''}${blocked ? '' : esc(b.service) + ' · <a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a>'}</div>
+        ${b.note && !blocked ? '<div class="note">„' + esc(b.note) + '“</div>' : ''}
+      </div>
+      <div class="act"></div>`;
+    const act = el.querySelector('.act');
+    const mk = (label, status, ghost) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn small' + (ghost ? ' ghost' : ''); btn.textContent = label;
+      btn.onclick = async () => {
+        if (status === 'cancelled' && !blocked && !confirm('Termin von ' + b.name + ' absagen?')) return;
+        const { error } = await sb.from('bookings').update({ status }).eq('id', b.id);
+        if (error) alert(error.message); else refresh();
+      };
+      act.appendChild(btn);
+    };
+    if (b.status === 'confirmed') { if (!blocked) mk('Erledigt', 'done'); mk(blocked ? 'Freigeben' : 'Absagen', 'cancelled', true); }
+    else if (!blocked) mk('Zurücksetzen', 'confirmed', true);
+    return el;
+  }
+  function refresh() { $('tab-next').style.display === 'block' ? loadNext() : loadDay(); }
+
+  // ---- Tagesansicht ----
+  async function loadDay() {
+    const day = $('date').value;
+    const d = fromIso(day);
+    $('dayTitle').textContent = `${WDL[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
+    const [from, to] = dayRange(day);
+    const { data, error } = await sb.from('bookings').select('*').gte('starts_at', from).lt('starts_at', to).order('starts_at');
+    const list = $('dayList'); list.innerHTML = '';
+    if (error) { list.innerHTML = '<p class="err">' + esc(error.message) + '</p>'; return; }
+    const real = data.filter(b => b.service !== 'Blockiert');
+    $('dayStats').innerHTML =
+      `<div class="stat"><b>${real.filter(b => b.status === 'confirmed').length}</b><span>offen</span></div>` +
+      `<div class="stat"><b>${real.filter(b => b.status === 'done').length}</b><span>erledigt</span></div>` +
+      `<div class="stat"><b>${real.filter(b => b.status === 'cancelled').length}</b><span>abgesagt</span></div>`;
+    if (!data.length) list.innerHTML = '<div class="empty">' + (d.getDay() === 0 ? 'Sonntag – geschlossen.' : 'Keine Termine an diesem Tag.') + '</div>';
+    data.forEach(b => list.appendChild(card(b)));
+    // Zeiten zum Blockieren
+    const last = d.getDay() === 6 ? 16 * 60 + 30 : 17 * 60 + 30;
+    $('blockTime').innerHTML = '';
+    if (d.getDay() !== 0) for (let m = 540; m <= last; m += 30) $('blockTime').add(new Option(`${pad(Math.floor(m/60))}:${pad(m%60)}`));
+  }
+  $('date').onchange = loadDay;
+  const shift = n => { const d = fromIso($('date').value); d.setDate(d.getDate() + n); $('date').value = iso(d); loadDay(); };
+  $('prev').onclick = () => shift(-1); $('next').onclick = () => shift(1);
+  $('todayBtn').onclick = () => { $('date').value = iso(berlin(new Date())); loadDay(); };
+  $('blockBtn').onclick = async () => {
+    const { error } = await sb.rpc('book', { p_service: 'Blockiert', p_day: $('date').value, p_time: $('blockTime').value, p_name: 'Blockiert', p_phone: '000000', p_note: null });
+    if (error) alert(error.message); else loadDay();
+  };
+
+  // ---- Alle kommenden ----
+  async function loadNext() {
+    const { data, error } = await sb.from('bookings').select('*').gte('starts_at', new Date().toISOString()).eq('status', 'confirmed').order('starts_at').limit(200);
+    const list = $('nextList'); list.innerHTML = '';
+    if (error) { list.innerHTML = '<p class="err">' + esc(error.message) + '</p>'; return; }
+    if (!data.length) list.innerHTML = '<div class="empty">Keine kommenden Termine.</div>';
+    data.forEach(b => list.appendChild(card(b, true)));
+  }
+
+  // ---- Einstellungen ----
+  async function loadSettings() {
+    const { data } = await sb.from('settings').select('*').eq('id', 1).single();
+    if (!data) return;
+    $('openSw').classList.toggle('on', data.booking_open);
+    $('capIn').value = data.capacity;
+  }
+  async function saveSettings(patch) {
+    const { error } = await sb.from('settings').update(patch).eq('id', 1);
+    $('setMsg').textContent = error ? error.message : 'Gespeichert.';
+    loadSettings();
+  }
+  $('openSw').onclick = () => saveSettings({ booking_open: !$('openSw').classList.contains('on') });
+  $('capIn').onchange = () => saveSettings({ capacity: Math.min(10, Math.max(1, +$('capIn').value || 1)) });
+
+  setInterval(() => { if ($('app').style.display === 'block') refresh(); }, 60000);
+</script>
+</body>
+</html>
